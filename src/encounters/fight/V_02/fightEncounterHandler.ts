@@ -55,11 +55,11 @@ export class FightEncounterHandler<
   }
 
   /**
-   * Gets the list of living enemy members that are still alive in the fight encounter.
-   * Filters the fight participants to include only those who are part of the enemy's team and are still alive.
+   * Gets the list of living opponents on the other team.
+   * Filters the opposing team to include only participants that are still alive.
    *
    * @param currentCharacter - The character whose opponents are being retrieved. (used to determine the team they belong to)
-   * @returns List of enemy members that are alive
+   * @returns Living participants on the opposing team
    */
   public getLivingOpponents(currentCharacter: TPlayer | TEnemy): (TPlayer | TEnemy)[] {
     if (this.playerFighters.some((player) => player === currentCharacter)) {
@@ -112,7 +112,7 @@ export class FightEncounterHandler<
           break
         }
         const currentParticipant = this.fightParticipants[i]
-        if (currentParticipant.isAlive() === false) {
+        if (!this.getLivingAllies(currentParticipant).includes(currentParticipant)) {
           continue
         }
         if (this.playerFighters.some((player) => player === currentParticipant)) {
@@ -132,8 +132,8 @@ export class FightEncounterHandler<
    * @param choosePlayerAction - The function used to determine the player's actions during their turn.
    */
   private handlePlayerTurn(player: TPlayer, choosePlayerAction: ChoosePlayerAction<TPlayer, TEnemy>) {
-    const livingAllies = this.playerFighters.filter((member) => member.isAlive())
-    const livingOpponents = this.enemyFighters.filter((member) => member.isAlive())
+    const livingAllies = this.getLivingAllies(player) as TPlayer[]
+    const livingOpponents = this.getLivingOpponents(player) as TEnemy[]
     const action = choosePlayerAction(player, livingAllies, livingOpponents)
     this.combatantBehavior.executePlayerAction(player, action)
   }
@@ -144,7 +144,7 @@ export class FightEncounterHandler<
    * @param currentEnemy The character who will perform the action
    */
   private handleEnemyTurn(currentEnemy: TEnemy) {
-    const target = this.playerFighters.find((member) => member.isAlive())
+    const target = this.getLivingOpponents(currentEnemy)[0]
     if (target) {
       this.combatantBehavior.executeEnemyAction(currentEnemy, { type: 'attack', target })
     }
