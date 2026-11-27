@@ -33,4 +33,5 @@ Player actions in the fight.
 export type {
   ChoosePlayerAction as ChoosePlayerActionV02,
   PlayerFightActions as PlayerFightActionsV02,
+  availableActions
 } from './encounters/fight/V_02/fightAction.js'
